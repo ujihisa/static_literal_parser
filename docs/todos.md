@@ -24,7 +24,7 @@
   * Why: The workflow builds the gem, but the test suite loads the library directly from `lib/`, so it would not catch a package that builds but cannot be installed or loaded correctly.
   * Done when: CI installs the generated gem into an isolated gem home and successfully requires and exercises the installed package, separately from the source-tree test run.
 
-* [ ] Limit GitHub Actions to the permissions required by the test workflow.
+* [x] Limit GitHub Actions to the permissions required by the test workflow.
   * Why: The workflow only checks out source, runs tests, and builds the gem, but the repository currently grants `GITHUB_TOKEN` write permissions by default and allows Actions to approve pull requests.
   * Done when: The workflow explicitly grants only `contents: read`, the repository default token permission is read-only, and Actions is not allowed to create or approve pull requests; the workflow still succeeds.
 

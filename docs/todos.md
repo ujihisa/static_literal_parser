@@ -28,7 +28,7 @@
   * Why: The workflow only checks out source, runs tests, and builds the gem, but the repository currently grants `GITHUB_TOKEN` write permissions by default and allows Actions to approve pull requests.
   * Done when: The workflow explicitly grants only `contents: read`, the repository default token permission is read-only, and Actions is not allowed to create or approve pull requests; the workflow still succeeds.
 
-* [ ] Require successful CI checks before merging changes to `master`.
+* [x] Require successful CI checks before merging changes to `master`.
   * Why: There is no branch protection rule or ruleset, so pull requests can be merged even when the Ruby matrix fails.
   * Done when: A rule targets `master`, requires pull requests and the Ruby matrix checks to pass before merging, and its bypass policy matches the repository's intended maintenance workflow.
 

@@ -19,7 +19,11 @@ pp StaticLiteralParser.parse(
 #=> {:name=>"ujihisa", :tags=>["ruby", "vim"], :country=>..., :money=>10.02}
 ```
 
-StaticLiteralParser is a RubyGems library that you can convert a String to a Ruby object, parsing the string as an executable Ruby code, but without actually executing it. This internally uses RubyVM::AbstractSyntaxTree to parse to construct the object.
+StaticLiteralParser parses supported Ruby literal syntax into Ruby objects without evaluating the source string. It uses `RubyVM::AbstractSyntaxTree` to parse the source and construct the result.
+
+## Security considerations
+
+This library is not a sandbox. It sets no input-size or nesting limits, so applications that parse untrusted or large strings should enforce resource limits themselves. When `constants` is an Array, names are resolved with `Object.const_get`; normal Ruby constant lookup may trigger autoloading or `const_missing`. Use the Array form only when those effects are acceptable.
 
 * This does not depend on any other libraries
 * This uses CRuby's `RubyVM::AbstractSyntaxTree` class
@@ -35,6 +39,7 @@ StaticLiteralParser is a RubyGems library that you can convert a String to a Rub
     * Pass a Hash to constants arg. This hash is only used as constants to
       lookup in the given str. Note that you must provide all the levels of
       nested constants that you'd like to parse.
+    * Pass an Array of constant names to resolve them using Ruby's normal constant lookup. This may trigger autoloading or `const_missing`, as described above.
 
 ## FAQ
 

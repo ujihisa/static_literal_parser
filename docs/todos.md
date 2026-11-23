@@ -55,5 +55,10 @@
   * Design: Add an optional `constant_lookup:` keyword to `StaticLiteralParser.parse`. Its default, `:ruby`, preserves the current Array lookup behaviour. The opt-in `:defined_only` mode applies to Array constants only; Hash constants retain their current explicit-map behaviour. For each `::`-separated path segment, check the current namespace with `const_defined?(name, false)` and `autoload?(name, false)`. Reject missing or autoloaded constants, and retrieve only directly defined constants with `const_get(name, false)`. Do not intentionally call `const_missing` or trigger autoloading. Reject unknown modes with `ArgumentError`.
   * README examples: Show that omitting the keyword preserves current Ruby lookup, and show an Array-based call with `constant_lookup: :defined_only`. Include runnable examples for a defined constant and for missing or autoloaded constants being rejected, and explain the difference in behaviour.
   * Compatibility: Keep every existing two-argument call valid and preserve its results, errors, and lookup side effects. Do not change the default mode. Ship the feature as a minor release within the current major version; application code must not need changes to upgrade.
-  * Done when: Tests prove the default Array mode and Hash mode retain existing behaviour, `:defined_only` resolves defined constants and rejects missing or autoloaded constants without invoking lookup hooks, README examples demonstrate both modes and explain their limits, CI passes on the declared minimum and current Ruby versions, and the feature is published on RubyGems in a minor release.
+  * Done when:
+    * Tests prove the default Array mode and Hash mode retain existing behaviour.
+    * Tests prove `:defined_only` resolves defined constants and rejects missing or autoloaded constants without invoking lookup hooks.
+    * README examples demonstrate both modes and explain their limits.
+    * CI passes on the declared minimum and current Ruby versions.
+    * The feature is published on RubyGems in a minor release.
 

@@ -84,10 +84,15 @@
   * Design: Add an optional `constant_lookup:` keyword to `StaticLiteralParser.parse`. Its default, `:ruby`, preserves the current Array lookup behaviour. The opt-in `:defined_only` mode applies to Array constants only; Hash constants retain their current explicit-map behaviour. For each `::`-separated path segment, check the current namespace with `const_defined?(name, false)` and `autoload?(name, false)`. Reject missing or autoloaded constants, and retrieve only directly defined constants with `const_get(name, false)`. Do not intentionally call `const_missing` or trigger autoloading. Reject unknown modes with `ArgumentError`.
   * README examples: Show that omitting the keyword preserves current Ruby lookup, and show an Array-based call with `constant_lookup: :defined_only`. Include runnable examples for a defined constant and for missing or autoloaded constants being rejected, and explain the difference in behaviour.
   * Compatibility: Keep every existing two-argument call valid and preserve its results, errors, and lookup side effects. Do not change the default mode. Ship the feature as a minor release within the current major version; application code must not need changes to upgrade.
+  * Steps:
+    * [ ] Add regression tests in `test/static_literal_parser_test.rb` for existing calls without the keyword, including Array lookup behaviour and Hash-based explicit maps.
+    * [ ] Add tests for `:defined_only` resolving defined top-level and nested constants, rejecting missing and autoloaded constants, and not invoking `const_missing`.
+    * [ ] Implement the optional `constant_lookup:` keyword in `lib/static_literal_parser.rb`, preserving the `:ruby` default, applying `:defined_only` only to Array constants, and raising `ArgumentError` for unknown modes.
+    * [ ] Add runnable examples to `README.md` showing the default mode, the opt-in mode, and how missing or autoloaded constants are handled.
+    * [ ] Run the test suite on the declared minimum and current Ruby versions, and build the gem successfully.
+    * [ ] Prepare the minor release by updating the version and changelog in `static_literal_parser.gemspec` and `README.md`.
+    * [ ] Publish the release and verify RubyGems.org lists it as the latest version.
   * Done when:
-    * Tests prove the default Array mode and Hash mode retain existing behaviour.
-    * Tests prove `:defined_only` resolves defined constants and rejects missing or autoloaded constants without invoking lookup hooks.
-    * README examples demonstrate both modes and explain their limits.
-    * CI passes on the declared minimum and current Ruby versions.
-    * The feature is published on RubyGems in a minor release.
+    * Every implementation, documentation, and release step above is complete.
+    * The published minor release is visible as the latest version on RubyGems.org.
 

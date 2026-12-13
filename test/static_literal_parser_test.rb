@@ -83,6 +83,24 @@ class StaticLiteralParserTest < Test::Unit::TestCase
       StaticLiteralParser.parse('TestingModule::YoClass::X', ['TestingModule::YoClass::X']))
   end
 
+  def test_array_constants_keep_ruby_lookup_side_effects_by_default
+    missing_constant_calls = []
+    namespace = Module.new do
+      define_singleton_method(:const_missing) {|name|
+        missing_constant_calls << name
+        :handled
+      }
+    end
+    Object.const_set(:ArrayLookupCompatibility, namespace)
+
+    assert_equal(
+      :handled,
+      StaticLiteralParser.parse('ArrayLookupCompatibility::Missing', ['ArrayLookupCompatibility::Missing']))
+    assert_equal([:Missing], missing_constant_calls)
+  ensure
+    Object.send(:remove_const, :ArrayLookupCompatibility) if Object.const_defined?(:ArrayLookupCompatibility, false)
+  end
+
   def test_hash
     assert_equal({a: 1}, StaticLiteralParser.parse('{a: 1}', {}))
     assert_equal({}, StaticLiteralParser.parse('{}', {}))

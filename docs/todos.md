@@ -85,7 +85,7 @@
   * README examples: Show that omitting the keyword preserves current Ruby lookup, and show an Array-based call with `constant_lookup: :defined_only`. Include runnable examples for a defined constant and for missing or autoloaded constants being rejected, and explain the difference in behaviour.
   * Compatibility: Keep every existing two-argument call valid and preserve its results, errors, and lookup side effects. Do not change the default mode. Ship the feature as a minor release within the current major version; application code must not need changes to upgrade.
   * Steps:
-    * [ ] Add regression tests in `test/static_literal_parser_test.rb` for existing calls without the keyword, including Array lookup behaviour and Hash-based explicit maps.
+    * [x] Add regression tests in `test/static_literal_parser_test.rb` for existing calls without the keyword, including Array lookup behaviour and Hash-based explicit maps.
     * [ ] Add tests for `:defined_only` resolving defined top-level and nested constants, rejecting missing and autoloaded constants, and not invoking `const_missing`.
     * [ ] Implement the optional `constant_lookup:` keyword in `lib/static_literal_parser.rb`, preserving the `:ruby` default, applying `:defined_only` only to Array constants, and raising `ArgumentError` for unknown modes.
     * [ ] Add runnable examples to `README.md` showing the default mode, the opt-in mode, and how missing or autoloaded constants are handled.

@@ -85,13 +85,13 @@ class StaticLiteralParserTest < Test::Unit::TestCase
 
   def test_array_constants_keep_ruby_lookup_side_effects_by_default
     missing_constant_calls = []
-    namespace = Module.new do
+    constant_owner = Module.new do
       define_singleton_method(:const_missing) {|name|
         missing_constant_calls << name
         :handled
       }
     end
-    Object.const_set(:ArrayLookupCompatibility, namespace)
+    Object.const_set(:ArrayLookupCompatibility, constant_owner)
 
     assert_equal(
       :handled,

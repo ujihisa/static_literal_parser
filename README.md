@@ -33,6 +33,7 @@ This library is not a sandbox. It sets no input-size or nesting limits, so appli
 ## API
 
 * `StaticLiteralParser.parse(str, constants, constant_lookup: :ruby)`
+    * `constant_lookup:` is optional and defaults to `:ruby` so existing two-argument calls remain valid and keep their current behaviour.
     * Pass a String that can be parsed as Ruby code into str arg. Note that it
       won't even try to execute anything, any dynamic things will end up raising
       RuntimeError, such as "#{1 + 2}"

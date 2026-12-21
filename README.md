@@ -32,7 +32,7 @@ This library is not a sandbox. It sets no input-size or nesting limits, so appli
 
 ## API
 
-* `StaticLiteralParser.parse(str, constants)`
+* `StaticLiteralParser.parse(str, constants, constant_lookup: :ruby)`
     * Pass a String that can be parsed as Ruby code into str arg. Note that it
       won't even try to execute anything, any dynamic things will end up raising
       RuntimeError, such as "#{1 + 2}"
@@ -40,6 +40,49 @@ This library is not a sandbox. It sets no input-size or nesting limits, so appli
       lookup in the given str. Note that you must provide all the levels of
       nested constants that you'd like to parse.
     * Pass an Array of constant names to resolve them using Ruby's normal constant lookup. This may trigger autoloading or `const_missing`, as described above.
+    * Set `constant_lookup: :defined_only` with an Array to resolve only constants that are directly defined on each `Module` or `Class` in the path. Missing or autoloaded constants raise `NameError` without invoking `const_missing` or loading the autoload target. Hash constants continue to use the supplied map.
+
+### Array constant lookup modes
+
+The default `:ruby` mode keeps Ruby's normal constant lookup:
+
+```ruby
+module StaticLiteralParserLookupExample
+  Defined = :value
+
+  def self.const_missing(name)
+    :"handled_#{name}"
+  end
+end
+
+StaticLiteralParser.parse(
+  'StaticLiteralParserLookupExample::Defined',
+  ['StaticLiteralParserLookupExample::Defined'])
+#=> :value
+
+StaticLiteralParser.parse(
+  'StaticLiteralParserLookupExample::Missing',
+  ['StaticLiteralParserLookupExample::Missing'])
+#=> :handled_Missing
+```
+
+Opt in to `:defined_only` when lookup must avoid autoloading and `const_missing`:
+
+```ruby
+StaticLiteralParser.parse(
+  'StaticLiteralParserLookupExample::Defined',
+  ['StaticLiteralParserLookupExample::Defined'],
+  constant_lookup: :defined_only)
+#=> :value
+
+StaticLiteralParser.parse(
+  'StaticLiteralParserLookupExample::Missing',
+  ['StaticLiteralParserLookupExample::Missing'],
+  constant_lookup: :defined_only)
+# raises NameError without calling const_missing
+```
+
+The `:defined_only` mode also rejects autoloaded constants before loading their target. It checks each path segment directly on its owning `Module` or `Class`; inherited constants are not considered defined there. Existing calls keep the default `:ruby` mode.
 
 ## FAQ
 

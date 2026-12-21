@@ -88,7 +88,7 @@
     * [x] Add regression tests in `test/static_literal_parser_test.rb` for existing calls without the keyword, including Array lookup behaviour and Hash-based explicit maps.
     * [x] Add tests for `:defined_only` resolving defined top-level and nested constants, rejecting missing and autoloaded constants, and not invoking `const_missing`; confirm Hash maps remain explicit and unknown modes are rejected.
     * [x] Implement the optional `constant_lookup:` keyword in `lib/static_literal_parser.rb`, preserving the `:ruby` default, applying `:defined_only` only to Array constants, and raising `ArgumentError` for unknown modes.
-    * [ ] Add runnable examples to `README.md` showing the default mode, the opt-in mode, and how missing or autoloaded constants are handled.
+    * [x] Add runnable examples to `README.md` showing the default mode, the opt-in mode, and how missing or autoloaded constants are handled.
     * [ ] Run the test suite on the declared minimum and current Ruby versions, and build the gem successfully.
     * [ ] Prepare the minor release by updating the version and changelog in `static_literal_parser.gemspec` and `README.md`.
     * [ ] Publish the release and verify RubyGems.org lists it as the latest version.

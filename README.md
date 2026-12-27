@@ -33,15 +33,19 @@ This library is not a sandbox. It sets no input-size or nesting limits, so appli
 ## API
 
 * `StaticLiteralParser.parse(str, constants, constant_lookup: :ruby)`
-    * `constant_lookup:` is optional and defaults to `:ruby` so existing two-argument calls remain valid and keep their current behaviour.
-    * Pass a String that can be parsed as Ruby code into str arg. Note that it
-      won't even try to execute anything, any dynamic things will end up raising
-      RuntimeError, such as "#{1 + 2}"
-    * Pass a Hash to constants arg. This hash is only used as constants to
-      lookup in the given str. Note that you must provide all the levels of
-      nested constants that you'd like to parse.
-    * Pass an Array of constant names to resolve them using Ruby's normal constant lookup. This may trigger autoloading or `const_missing`, as described above.
-    * Set `constant_lookup: :defined_only` with an Array to resolve only constants that are directly defined on each `Module` or `Class` in the path. Missing or autoloaded constants raise `NameError` without invoking `const_missing` or loading the autoload target. Hash constants continue to use the supplied map.
+    * `str` is Ruby source containing supported literal syntax. The parser does not execute it; dynamic expressions such as `"#{1 + 2}"` raise `RuntimeError`.
+    * `constants` can be a Hash mapping constant names to values. Provide every level of a nested constant path that the source uses.
+    * `constants` can be an Array of names resolved by Ruby's normal constant lookup. This can trigger autoloading or `const_missing`.
+    * `constant_lookup:` is optional and applies to Array constants. It defaults to `:ruby`, so existing two-argument calls remain valid and keep their current behaviour. Hash constants always use the supplied map.
+
+### Choosing an Array lookup mode
+
+For new calls, choose the mode that matches the lookup behaviour you need:
+
+* Use `:defined_only` when lookup must avoid autoloading and `const_missing`.
+* Use `:ruby` when you need Ruby's normal constant lookup, including its lookup hooks.
+
+The default remains `:ruby` for compatibility with existing calls. It is not a blanket recommendation for new code.
 
 ### Array constant lookup modes
 
@@ -67,7 +71,7 @@ StaticLiteralParser.parse(
 #=> :handled_Missing
 ```
 
-Opt in to `:defined_only` when lookup must avoid autoloading and `const_missing`:
+Use `:defined_only` to reject missing constants without calling `const_missing`:
 
 ```ruby
 StaticLiteralParser.parse(
@@ -83,7 +87,7 @@ StaticLiteralParser.parse(
 # raises NameError without calling const_missing
 ```
 
-The `:defined_only` mode also rejects autoloaded constants before loading their target. It checks each path segment directly on its owning `Module` or `Class`; inherited constants are not considered defined there. Existing calls keep the default `:ruby` mode.
+The `:defined_only` mode also rejects autoloaded constants before loading their target. It checks each path segment directly on its owning `Module` or `Class`; inherited constants are not considered defined there.
 
 ## FAQ
 
